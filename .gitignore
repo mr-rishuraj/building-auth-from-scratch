@@ -1,0 +1,8 @@
+node_modules/
+
+# local database: contains user data
+*.db
+*.db-*
+
+.env
+.DS_Store

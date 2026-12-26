@@ -1,0 +1,23 @@
+import express from "express";
+
+const PORT = 7777;
+
+const app = express();
+app.use(express.json());
+
+app.get("/health", (req, res) => {
+    res.status(200).json({ ok: true });
+})
+
+app.post("/echo", (req, res) => {
+    const message = req.body?.message;
+
+    if (!message) {
+        res.status(400).json({ error: "Message is required" })
+    }
+    else {
+        res.status(200).json({ message: message })
+    }
+})
+
+app.listen(PORT, () => console.log(`Backend is Running at ${PORT}`))
