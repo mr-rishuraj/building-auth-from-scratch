@@ -30,7 +30,7 @@ app.post("/auth/signup", async (req, res) => {
         res.status(400).json({ error: "Enter Valid email and password" });
         return;
     }
-    const cleanEmail = email.trim().toLocaleLowerCase();
+    const cleanEmail = email.trim().toLowerCase();
     if (!cleanEmail.includes("@")) {
         res.status(400).json({
             error: "Enter a valid Email"
@@ -63,7 +63,7 @@ app.post("/auth/login", async (req, res) => {
         return;
     }
 
-    const cleanEmail = email.trim().toLocaleLowerCase();
+    const cleanEmail = email.trim().toLowerCase();
     if (!cleanEmail.includes("@")) {
         res.status(400).json({
             error: "Enter a valid Email"
@@ -83,7 +83,7 @@ app.post("/auth/login", async (req, res) => {
         });
         return;
     }
-    res.status(200).json({ message: `Id: ${user.id}, Email:${user.email}` });
+    res.status(200).json({ id: user.id, email: user.email });
 
 })
 
