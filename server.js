@@ -1,12 +1,15 @@
 import express from "express";
 import { db } from "./db.js";
 import { hashPassword, verifyPassword } from "./password.js";
-import { createSession, SESSION_MS } from "./session.js";
+import { createSession, SESSION_MS, deleteSession } from "./session.js";
+import cookieParser from "cookie-parser";
+import { authenticate } from "./middleware/auth.js";
 
 const PORT = 7777;
 
 const app = express();
 app.use(express.json());
+app.use(cookieParser())
 
 app.get("/health", (req, res) => {
     res.status(200).json({ ok: true });
@@ -97,5 +100,17 @@ app.post("/auth/login", async (req, res) => {
     res.status(200).json({ id: user.id, email: user.email });
 
 })
+
+app.get("/auth/me", authenticate, (req, res) => {
+    res.status(200).json(req.user);
+});
+
+app.post("/auth/logout", authenticate, (req, res) => {
+  // call deleteSession with req.cookies.session
+  deleteSession(req.cookies.session)
+
+  res.clearCookie("session", { httpOnly: true, sameSite: "lax", secure: false });
+  res.status(204).end();
+});
 
 app.listen(PORT, () => console.log(`Backend is Running at ${PORT}`))
