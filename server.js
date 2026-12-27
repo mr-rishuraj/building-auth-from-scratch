@@ -1,6 +1,7 @@
 import express from "express";
 import cookieParser from "cookie-parser";
 import { authRouter } from "./routes/auth.js";
+import { notesRouter } from "./routes/notes.js";
 
 const PORT = 7777;
 
@@ -8,6 +9,7 @@ const app = express();
 app.use(express.json());
 app.use(cookieParser())
 app.use("/auth", authRouter)
+app.use("/notes", notesRouter)
 
 app.get("/health", (req, res) => {
     res.status(200).json({ ok: true });
