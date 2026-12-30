@@ -38,44 +38,22 @@ authRouter.post("/signup", async (req, res) => {
 })
 
 authRouter.post("/login", async (req, res) => {
-    const email = req.body?.email;
-    const password = req.body?.password;
+    const user = await checkLogin(req.body);
 
-    if (typeof (email) !== "string" || typeof (password) !== "string" || password.length < 8) {
-        res.status(400).json({ error: "Enter Valid email and password" });
-        return;
-    }
-
-    const cleanEmail = email.trim().toLowerCase();
-    if (!cleanEmail.includes("@")) {
-        res.status(400).json({
-            error: "Enter a valid Email"
-        });
-        return;
-    }
-
-    const findByEmail = db.prepare("SELECT * FROM users WHERE email = ?");
-
-    const user = findByEmail.get(cleanEmail);
-
-    const isValid = user && await verifyPassword(password, user.password_hash);
-
-    if (!isValid) {
-        res.status(401).json({
-            error: "Invalid Email or Password"
-        });
+    if (!user) {
+        res.status(401).json({ error: "Invalid Email or Password" });
         return;
     }
 
     const token = createSession(user.id);
 
     res.cookie("session", token, {
-        httpOnly: true, 
+        httpOnly: true,
         sameSite: "lax",
         secure: false,
         maxAge: SESSION_MS,
     })
-    
+
     res.status(200).json({ id: user.id, email: user.email });
 
 })
@@ -85,9 +63,35 @@ authRouter.get("/me", authenticate, (req, res) => {
 });
 
 authRouter.post("/logout", authenticate, (req, res) => {
-  // call deleteSession with req.cookies.session
-  deleteSession(req.cookies.session)
+    // call deleteSession with req.cookies.session
+    deleteSession(req.cookies.session)
 
-  res.clearCookie("session", { httpOnly: true, sameSite: "lax", secure: false });
-  res.status(204).end();
+    res.clearCookie("session", { httpOnly: true, sameSite: "lax", secure: false });
+    res.status(204).end();
 });
+
+export async function checkLogin(body) {
+    const email = body?.email;
+    const password = body?.password;
+
+    if (typeof (email) !== "string" || typeof (password) !== "string" || password.length < 8) {
+        return undefined;
+    }
+
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail.includes("@")) {
+        return undefined;
+    }
+
+    const findByEmail = db.prepare("SELECT * FROM users WHERE email = ?");
+
+    const user = findByEmail.get(cleanEmail);
+
+    const isValid = user && await verifyPassword(password, user.password_hash);
+
+    if (!isValid) {
+        return undefined;
+    }
+
+    return user;
+}

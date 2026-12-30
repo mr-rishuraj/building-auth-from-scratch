@@ -3,6 +3,7 @@ import cookieParser from "cookie-parser";
 import { authRouter } from "./routes/auth.js";
 import { notesRouter } from "./routes/notes.js";
 import { adminRouter } from "./routes/admin.js";
+import { tokenRouter } from "./routes/token.js";
 
 const PORT = 7777;
 
@@ -12,6 +13,7 @@ app.use(cookieParser())
 app.use("/auth", authRouter)
 app.use("/notes", notesRouter)
 app.use("/admin", adminRouter)
+app.use("/token", tokenRouter)
 
 app.get("/health", (req, res) => {
     res.status(200).json({ ok: true });
