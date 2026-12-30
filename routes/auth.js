@@ -3,13 +3,16 @@ import { db } from "../db.js";
 import { hashPassword, verifyPassword } from "../password.js";
 import { createSession, deleteSession, SESSION_MS } from "../session.js";
 import { authenticate } from "../middleware/auth.js";
+import { rateLimit  } from "../middleware/security.js";
 export const authRouter = Router();
 
-authRouter.post("/signup", async (req, res) => {
+const DUMMY_HASH = await hashPassword("not-a-real-password");
+
+authRouter.post("/signup", rateLimit({windowMs: 60_000, max: 10}), async (req, res) => {
     const email = req.body?.email;
     const password = req.body?.password;
 
-    if (typeof (email) !== "string" || typeof (password) !== "string" || password.length < 8) {
+    if (typeof (email) !== "string" || typeof (password) !== "string" || password.length < 8 || password.length > 128) {
         res.status(400).json({ error: "Enter Valid email and password" });
         return;
     }
@@ -37,7 +40,7 @@ authRouter.post("/signup", async (req, res) => {
 
 })
 
-authRouter.post("/login", async (req, res) => {
+authRouter.post("/login", rateLimit({windowMs: 60_000, max: 10}), async (req, res) => {
     const user = await checkLogin(req.body);
 
     if (!user) {
@@ -74,7 +77,7 @@ export async function checkLogin(body) {
     const email = body?.email;
     const password = body?.password;
 
-    if (typeof (email) !== "string" || typeof (password) !== "string" || password.length < 8) {
+    if (typeof (email) !== "string" || typeof (password) !== "string" || password.length < 8 || password.length > 128) {
         return undefined;
     }
 
@@ -87,9 +90,9 @@ export async function checkLogin(body) {
 
     const user = findByEmail.get(cleanEmail);
 
-    const isValid = user && await verifyPassword(password, user.password_hash);
+    const isValid = await verifyPassword(password, user?.password_hash ?? DUMMY_HASH);
 
-    if (!isValid) {
+    if (!user || !isValid) {
         return undefined;
     }
 

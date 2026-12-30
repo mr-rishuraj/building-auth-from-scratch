@@ -1,6 +1,7 @@
 import { Router } from "express";
 import jwt from "jsonwebtoken";
 import { checkLogin } from "./auth.js";
+import { rateLimit } from "../middleware/security.js";
 
 const SECRET = process.env.JWT_SECRET;
 
@@ -8,7 +9,7 @@ if (!SECRET) throw new Error("JWT_SECRET is not set");
 
 export const tokenRouter = Router();
 
-tokenRouter.post("/login", async (req, res) => {
+tokenRouter.post("/login", rateLimit({windowMs: 60_000, max: 10}), async (req, res) => {
     const user = await checkLogin(req.body);
     if (!user) {
         res.status(401).json({error : "Invalid Email or Password"});

@@ -30,3 +30,7 @@ export function deleteSession(token){
         `
     ).run(hashedToken)
 }
+
+export function deleteExpiredSessions() {
+    db.prepare("DELETE FROM sessions WHERE expires_at <= ?").run(Date.now());
+}

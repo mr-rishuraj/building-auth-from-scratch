@@ -4,10 +4,14 @@ import { authRouter } from "./routes/auth.js";
 import { notesRouter } from "./routes/notes.js";
 import { adminRouter } from "./routes/admin.js";
 import { tokenRouter } from "./routes/token.js";
+import { checkOrigin } from "./middleware/security.js";
+import { deleteExpiredSessions } from "./session.js";
 
 const PORT = 7777;
 
 const app = express();
+app.disable("x-powered-by");
+app.use(checkOrigin(`http://localhost:${PORT}`));
 app.use(express.json());
 app.use(cookieParser())
 app.use("/auth", authRouter)
@@ -30,5 +34,19 @@ app.post("/echo", (req, res) => {
     }
 })
 
+// Error handler: needs all 4 parameters and must come after the routes
+app.use((err, req, res, next) => {
+    const isClientError = err.status >= 400 && err.status < 500;
+
+    if (isClientError) {
+        res.status(err.status).json({ error: "Bad request" });
+        return;
+    }
+
+    console.error(err);
+    res.status(500).json({ error: "Something went wrong" });
+});
+
+deleteExpiredSessions();
 
 app.listen(PORT, () => console.log(`Backend is Running at ${PORT}`))
