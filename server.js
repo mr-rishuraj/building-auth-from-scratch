@@ -8,10 +8,11 @@ import { checkOrigin } from "./middleware/security.js";
 import { deleteExpiredSessions } from "./session.js";
 
 const PORT = 7777;
+const FRONTEND_ORIGIN = "http://localhost:5173"; // the React app
 
 const app = express();
 app.disable("x-powered-by");
-app.use(checkOrigin(`http://localhost:${PORT}`));
+app.use(checkOrigin(FRONTEND_ORIGIN));
 app.use(express.json());
 app.use(cookieParser())
 app.use("/auth", authRouter)
